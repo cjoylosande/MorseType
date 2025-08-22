@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Morse Code Interpreter</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="card" tabindex="0" id="card">
+    <div class="header">
+      <span class="dot" aria-hidden="true"></span>
+      <h1>Interactive Morse Code Interpreter</h1>
+    </div>
+    <p class="desc">
+      Hold and release the <span class="kbd">Space</span> key. Short taps record as <strong>.</strong> and long holds as <strong>-</strong>.
+    </p>
+
+    <div class="box">
+      <div class="hint">Focus is required — click this box or the card first.</div>
+      <div class="legend">
+        <span class="pill">Listen Threshold: <span id="thresholdLabel">300 ms</span></span>
+        <span class="pill">Sequence Recorded: <span id="count">0</span> presses</span>
+      </div>
+
+      <div class="output" id="output" aria-live="polite">Waiting for input…</div>
+
+      <div class="row">
+        <span class="muted">Tip: Use quick taps for <strong>.</strong> and longer holds for <strong>-</strong>.</span>
+        <div class="actions">
+          <button id="clearBtn" title="Clear the current sequence">Clear</button>
+          <button id="toggleBtn" class="primary" title="Toggle listening on/off">Listening: On</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="detector.js"></script>
+  <script src="translator.js"></script>
+</body>
+</html>
