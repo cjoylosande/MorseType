@@ -26,8 +26,8 @@ You can view a live demo hosted on GitHub Pages:
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/<your-username>/morse-interpreter.git
-cd morse-interpreter
+git clone https://github.com/cjoylosande/MorseType.git
+cd MorseType
 ```
 
 ### 2. Open with Live Server (recommended)
