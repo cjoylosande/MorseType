@@ -1,29 +1,49 @@
+import { interpreter } from './translator.js';
+import { playMorseSymbol } from "./sound.js";
+
 let keyDownTime = 0;
 let sequence = [];
 let listening = true;
+let allowed_keys = ["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+let wordGapTimer = null;
+let decodedMorse = "";
+
+const WORDGAP_MS = 500;
 const LISTENING_MS = 150;
 
-const outputEl = document.getElementById("output");
-const countEl = document.getElementById("count");
+const sequenceCount = document.getElementById("count");
+const charactersCount = document.getElementById("charactersCount");
 const thresholdLabel = document.getElementById("thresholdLabel");
+const wordgapLabel = document.getElementById("wordgapLabel");
+const decodedLabel = document.getElementById("decodedLabel");
 const toggleBtn = document.getElementById("toggleBtn");
 const clearBtn = document.getElementById("clearBtn");
 const card = document.getElementById("card");
 
 thresholdLabel.textContent = LISTENING_MS + " ms";
+wordgapLabel.textContent = WORDGAP_MS + " ms";
 card.focus();
 
 function render() {
-  if (sequence.length === 0) {
-    outputEl.textContent = "Waiting for input…";
+  const out = document.getElementById("morse-sequence");
+
+ if (sequence.length === 0) {
+    out.innerHTML = '<span class="waiting">Waiting for input…</span>';
   } else {
-    outputEl.textContent = sequence.join(" ");
+    out.innerHTML = sequence.map(symbol => {
+      if (symbol === ".") return '.';
+      if (symbol === "-") return '-';
+      if (symbol === "/") return '/';
+      return symbol;
+    }).join(" ");
   }
-  countEl.textContent = String(sequence.length);
+  sequenceCount.textContent = sequence.length;
+  charactersCount.textContent = countcharacters();
+  wordgapLabel.textContent = WORDGAP_MS + " ms";
 }
 
 function clearSequence() {
-console.log(sequence);
+  decodedLabel.textContent = " ";
   sequence = [];
   keyDownTime = 0;
   render();
@@ -35,34 +55,52 @@ function setListening(on) {
   toggleBtn.classList.toggle("primary", on);
 }
 
+function countcharacters(){
+  return sequence.filter(input =>  input == "/").length ?? 0;
+}
+
 window.addEventListener("keydown", (e) => {
-  if (e.code === "Space" && listening) {
-    e.preventDefault();
-    if (keyDownTime === 0) {
-      keyDownTime = Date.now();
-    }
+  if (!listening) return;
+  if (!allowed_keys.includes(e.code)) return;
+  if (e.repeat) return;
+  if (!keyDownTime) keyDownTime = Date.now();
+  if (wordGapTimer) {
+    clearTimeout(wordGapTimer);
+    wordGapTimer = null;
   }
+
+  if (e.code === "Space") e.preventDefault();
 });
 
 window.addEventListener("keyup", (e) => {
   if (!listening) return;
+  if (!allowed_keys.includes(e.code)) return;
 
-  if (e.code === "Space") {
-    const now = Date.now();
-    const duration = keyDownTime ? now - keyDownTime : 0;
-    keyDownTime = 0;
+  const now = Date.now();
+  const duration = keyDownTime ? now - keyDownTime : 0;
+  keyDownTime = 0;
 
-    if (duration > 0) {
-      const pressType = duration < LISTENING_MS ? "." : "-";
-      sequence.push(pressType);
+  if (duration > 0) {
+    const pressType = duration < LISTENING_MS ? "." : "-";
+    playMorseSymbol(pressType);
+    sequence.push(pressType);
+    render();
+  }
+
+  if(wordGapTimer) clearTimeout(wordGapTimer);
+  wordGapTimer = setTimeout(() => {
+    if (sequence.length && sequence[sequence.length - 1] !== "/") {
+      sequence.push("/");
+      decodedMorse = interpreter(sequence)
+      decodedLabel.textContent = decodedMorse.toUpperCase();
       render();
     }
-  }
+  }, WORDGAP_MS);
+  
 });
 
 toggleBtn.addEventListener("click", () => setListening(!listening));
 clearBtn.addEventListener("click", clearSequence);
-
 card.addEventListener("click", () => card.focus());
 
 render();
